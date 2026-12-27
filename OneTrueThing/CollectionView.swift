@@ -4,8 +4,12 @@ import SwiftUI
 struct CollectionView: View {
     let library: Library
 
+    #if os(macOS)
+    private let columns = [GridItem(.adaptive(minimum: 170, maximum: 240), spacing: 24, alignment: .top)]
+    #else
     private let columns = [GridItem(.flexible(), spacing: 16, alignment: .top),
                            GridItem(.flexible(), spacing: 16, alignment: .top)]
+    #endif
 
     var body: some View {
         ScrollView {
@@ -43,11 +47,11 @@ struct CollectionView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
+            .centredOnMac(maxWidth: 1000)
         }
         .background(Theme.wall.ignoresSafeArea())
         .foregroundStyle(Theme.ink)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Theme.wall, for: .navigationBar)
+        .galleryBar("Your Collection")
     }
 
     private struct Section {
@@ -77,7 +81,7 @@ struct CollectionView: View {
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                         Text(item.painting.artist)
-                            .font(.caption)
+                            .font(Theme.text(.caption))
                             .foregroundStyle(Theme.muted)
                             .lineLimit(1)
                     }
@@ -112,7 +116,7 @@ struct CollectionDetailView: View {
                         .foregroundStyle(Theme.muted)
                     if let date = library.acquired[painting.id] {
                         Label("Acquired \(date.formatted(date: .abbreviated, time: .omitted))", systemImage: "checkmark.seal.fill")
-                            .font(.subheadline.weight(.semibold))
+                            .font(Theme.text(.subheadline).weight(.semibold))
                             .foregroundStyle(Theme.truth)
                             .padding(.top, 6)
                     }
@@ -134,12 +138,12 @@ struct CollectionDetailView: View {
                     ForEach(Array(painting.trueFacts.enumerated()), id: \.offset) { _, fact in
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: "checkmark")
-                                .font(.footnote.weight(.bold))
+                                .font(Theme.text(.footnote).weight(.bold))
                                 .foregroundStyle(Theme.truth)
                                 .frame(width: 18)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(fact.question)
-                                    .font(.subheadline)
+                                    .font(Theme.text(.subheadline))
                                     .foregroundStyle(Theme.muted)
                                 Text(fact.answer)
                             }
@@ -157,10 +161,10 @@ struct CollectionDetailView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
+            .centredOnMac(maxWidth: 720)
         }
         .background(Theme.wall.ignoresSafeArea())
         .foregroundStyle(Theme.ink)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Theme.wall, for: .navigationBar)
+        .galleryBar(painting.title)
     }
 }

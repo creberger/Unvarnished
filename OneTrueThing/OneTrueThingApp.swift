@@ -5,9 +5,24 @@ struct OneTrueThingApp: App {
     @State private var library = Library()
 
     var body: some Scene {
+        #if os(macOS)
+        // One window: the game has a single set of progress, and closing it quits.
+        Window("Unvarnished", id: "main") {
+            RootView(library: library)
+                .font(Theme.text(.body))
+                .frame(minWidth: 820, minHeight: 560)
+        }
+        .defaultSize(width: 1120, height: 760)
+        .commands {
+            CommandGroup(replacing: .help) {
+                Link("Unvarnished Support", destination: URL(string: "https://www.44consulting.net/unvarnished/support/")!)
+            }
+        }
+        #else
         WindowGroup {
             RootView(library: library)
         }
+        #endif
     }
 }
 

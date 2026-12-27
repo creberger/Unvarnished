@@ -12,7 +12,7 @@ struct HomeView: View {
                     Text("Unvarnished")
                         .font(Theme.display(36))
                     Text("A painting, five details, three statements each. Only one is true.")
-                        .font(.subheadline)
+                        .font(Theme.text(.subheadline))
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -21,10 +21,11 @@ struct HomeView: View {
                     Text("CHOOSE A CATEGORY")
                         .font(Theme.mono(12, weight: .medium))
                         .foregroundStyle(Theme.muted)
-                    ForEach(library.categories) { category in
-                        categoryRow(id: category.id, name: category.name, span: category.span)
-                    }
-                    categoryRow(id: nil, name: "All paintings", span: "Any period, at random")
+                    #if os(macOS)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 12)], spacing: 12) { categoryRows }
+                    #else
+                    categoryRows
+                    #endif
                 }
 
                 collectionRow
@@ -36,10 +37,23 @@ struct HomeView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
+            .centredOnMac(maxWidth: 1000)
         }
         .background(Theme.wall.ignoresSafeArea())
         .foregroundStyle(Theme.ink)
+        #if os(macOS)
+        .galleryBar("Unvarnished")
+        #else
         .toolbar(.hidden, for: .navigationBar)
+        #endif
+    }
+
+    @ViewBuilder
+    private var categoryRows: some View {
+        ForEach(library.categories) { category in
+            categoryRow(id: category.id, name: category.name, span: category.span)
+        }
+        categoryRow(id: nil, name: "All paintings", span: "Any period, at random")
     }
 
     /// Choosing a category plays its next painting; once all are acquired it opens the collection.
@@ -63,13 +77,13 @@ struct HomeView: View {
                         Text(name)
                             .font(Theme.display(21))
                         Text(span)
-                            .font(.subheadline)
+                            .font(Theme.text(.subheadline))
                             .foregroundStyle(Theme.muted)
                     }
                     Spacer()
                     if complete {
                         Label("Complete", systemImage: "checkmark.seal.fill")
-                            .font(.subheadline.weight(.semibold))
+                            .font(Theme.text(.subheadline).weight(.semibold))
                             .foregroundStyle(Theme.truth)
                     } else {
                         Image(systemName: "chevron.right")
@@ -106,11 +120,11 @@ struct HomeView: View {
         Button { path.append(.collection) } label: {
             HStack(spacing: 14) {
                 Image(systemName: "building.columns.fill")
-                    .font(.title2)
+                    .font(Theme.text(.title2))
                     .foregroundStyle(Theme.ultramarine)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Your Collection")
-                        .font(.body.weight(.semibold))
+                        .font(Theme.text(.body).weight(.semibold))
                     Text("\(library.collection.count) of \(library.paintings.count) acquired")
                         .font(Theme.mono(12))
                         .foregroundStyle(Theme.muted)
@@ -135,7 +149,7 @@ struct FramedThumbnail: View {
     var body: some View {
         Group {
             if let image = painting.thumbnail {
-                Image(uiImage: image).resizable().aspectRatio(contentMode: .fit)
+                Image(platformImage: image).resizable().aspectRatio(contentMode: .fit)
             } else {
                 Theme.rule
             }

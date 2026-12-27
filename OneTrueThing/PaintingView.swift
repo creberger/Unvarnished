@@ -41,7 +41,7 @@ struct PaintingView: View {
     }
 
     private var image: Image {
-        painting.uiImage.map(Image.init(uiImage:)) ?? Image(systemName: "photo")
+        painting.uiImage.map(Image.init(platformImage:)) ?? Image(systemName: "photo")
     }
 
     /// How far to shift the scaled image so `centre` lands mid-frame, without showing an empty edge.

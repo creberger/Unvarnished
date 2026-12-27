@@ -15,14 +15,39 @@ enum Theme {
     static func display(_ size: CGFloat) -> Font { .system(size: size, weight: .regular, design: .serif) }
     static func mono(_ size: CGFloat, weight: Font.Weight = .regular) -> Font { .system(size: size, weight: weight, design: .monospaced) }
 
-    private static func dynamic(light: UInt32, dark: UInt32) -> Color {
-        Color(UIColor { $0.userInterfaceStyle == .dark ? uiColor(dark) : uiColor(light) })
+    /// A standard text style. The Mac's own sizes are much smaller than the iPhone's, too small for
+    /// reading at length, so the Mac gets sizes in between.
+    static func text(_ style: Font.TextStyle) -> Font {
+        #if os(macOS)
+        switch style {
+        case .title2: .system(size: 22)
+        case .body: .system(size: 15)
+        case .subheadline: .system(size: 13.5)
+        default: .system(size: 12)
+        }
+        #else
+        .system(style)
+        #endif
     }
 
-    private static func uiColor(_ hex: UInt32) -> UIColor {
-        UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255,
-                green: CGFloat((hex >> 8) & 0xFF) / 255,
-                blue: CGFloat(hex & 0xFF) / 255,
-                alpha: 1)
+    private static func dynamic(light: UInt32, dark: UInt32) -> Color {
+        #if os(macOS)
+        Color(NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? rgb(dark) : rgb(light) })
+        #else
+        Color(UIColor { $0.userInterfaceStyle == .dark ? rgb(dark) : rgb(light) })
+        #endif
+    }
+
+    #if os(macOS)
+    private typealias PlatformColor = NSColor
+    #else
+    private typealias PlatformColor = UIColor
+    #endif
+
+    private static func rgb(_ hex: UInt32) -> PlatformColor {
+        PlatformColor(red: CGFloat((hex >> 16) & 0xFF) / 255,
+                      green: CGFloat((hex >> 8) & 0xFF) / 255,
+                      blue: CGFloat(hex & 0xFF) / 255,
+                      alpha: 1)
     }
 }
