@@ -20,8 +20,7 @@ struct QuizScreen: View {
                 guard finished else { acquiredNow = false; return }
                 acquiredNow = library.record(quiz.painting, score: quiz.score)
             }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.wall, for: .navigationBar)
+            .screenChrome(title: quiz.painting.title)
     }
 }
 
@@ -32,35 +31,47 @@ struct QuizView: View {
     var onNext: () -> Void = {}
 
     var body: some View {
-        // One scroll view with the painting pinned as its header: the zoom stays in view while the
-        // wall label scrolls beneath it, and a swipe that starts on the painting still scrolls.
+        layout
+            .background(Theme.wall.ignoresSafeArea())
+            .foregroundStyle(Theme.ink)
+    }
+
+    #if os(macOS)
+    /// The painting hangs on the left, as large as the window allows, with its wall label beside it.
+    private var layout: some View {
+        HStack(spacing: 0) {
+            painting
+                // The images are at most 1,600 pixels a side, so going larger would only blur them.
+                .frame(maxWidth: 1100, maxHeight: 1100)
+                .padding(32)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Theme.rule.frame(width: 1)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    wallLabel
+                        .padding(28)
+                        .id("top")
+                }
+                .scrollsToTop(of: quiz, proxy)
+            }
+            .frame(width: 440)
+        }
+    }
+    #else
+    // One scroll view with the painting pinned as its header: the zoom stays in view while the
+    // wall label scrolls beneath it, and a swipe that starts on the painting still scrolls.
+    private var layout: some View {
         GeometryReader { screen in
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                         Color.clear.frame(height: 0).id("top")
                         Section {
-                            VStack(alignment: .leading, spacing: 20) {
-                                caption
-                                progress
-
-                                if let round = quiz.round {
-                                    RoundView(quiz: quiz, round: round)
-                                } else {
-                                    EndView(quiz: quiz, acquiredNow: acquiredNow, alreadyAcquired: alreadyAcquired, onNext: onNext)
-                                }
-
-                                Text("\(quiz.painting.credit). One statement per detail is true.")
-                                    .font(Theme.mono(11))
-                                    .foregroundStyle(Theme.muted)
-                                    .padding(.top, 8)
-                            }
-                            .padding(.horizontal, 20)
-                            .padding(.bottom, 24)
+                            wallLabel
+                                .padding(.horizontal, 20)
+                                .padding(.bottom, 24)
                         } header: {
-                            PaintingView(painting: quiz.painting,
-                                         focus: quiz.focus,
-                                         label: quiz.round?.where ?? "Full painting")
+                            painting
                                 // Once the game is over there's nothing left to zoom into, so the
                                 // painting shrinks to leave room for reading the summary.
                                 .frame(height: screen.size.height * (quiz.isFinished ? 0.24 : 0.46))
@@ -73,13 +84,34 @@ struct QuizView: View {
                         }
                     }
                 }
-                .onChange(of: quiz.roundIndex) {
-                    withAnimation(.easeInOut(duration: 0.4)) { proxy.scrollTo("top", anchor: .top) }
-                }
+                .scrollsToTop(of: quiz, proxy)
             }
         }
-        .background(Theme.wall.ignoresSafeArea())
-        .foregroundStyle(Theme.ink)
+    }
+    #endif
+
+    private var painting: some View {
+        PaintingView(painting: quiz.painting,
+                     focus: quiz.focus,
+                     label: quiz.round?.where ?? "Full painting")
+    }
+
+    private var wallLabel: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            caption
+            progress
+
+            if let round = quiz.round {
+                RoundView(quiz: quiz, round: round)
+            } else {
+                EndView(quiz: quiz, acquiredNow: acquiredNow, alreadyAcquired: alreadyAcquired, onNext: onNext)
+            }
+
+            Text("\(quiz.painting.credit). One statement per detail is true.")
+                .font(Theme.mono(11))
+                .foregroundStyle(Theme.muted)
+                .padding(.top, 8)
+        }
     }
 
     private var caption: some View {
@@ -121,6 +153,15 @@ struct QuizView: View {
     }
 }
 
+private extension View {
+    /// Goes back to the top of the wall label whenever a new round starts.
+    func scrollsToTop(of quiz: Quiz, _ proxy: ScrollViewProxy) -> some View {
+        onChange(of: quiz.roundIndex) {
+            withAnimation(.easeInOut(duration: 0.4)) { proxy.scrollTo("top", anchor: .top) }
+        }
+    }
+}
+
 private struct RoundView: View {
     let quiz: Quiz
     let round: Painting.Round
@@ -136,7 +177,7 @@ private struct RoundView: View {
                 .font(Theme.display(23))
                 .fixedSize(horizontal: false, vertical: true)
             Text(round.hint)
-                .font(.subheadline)
+                .font(Theme.subheadline)
                 .foregroundStyle(Theme.muted)
 
             if quiz.isSolved {
@@ -167,6 +208,7 @@ private struct RoundView: View {
                                    start: solvedAt, duration: Self.autoAdvanceDelay)
                 }
                 .buttonStyle(CountdownButton())
+                .keyboardShortcut(.defaultAction)
                 .padding(.top, 4)
             }
         }
@@ -214,10 +256,10 @@ private struct StatementButton: View {
                             .foregroundStyle(statement.isTrue ? Theme.truth : Theme.falsehood)
                     }
                     Text(statement.text)
-                        .font(.body)
+                        .font(Theme.body)
                     if revealed {
                         Text(statement.why)
-                            .font(.subheadline)
+                            .font(Theme.subheadline)
                             .foregroundStyle(Theme.muted)
                     }
                 }
@@ -230,8 +272,10 @@ private struct StatementButton: View {
             .overlay(Rectangle().stroke(borderColor, lineWidth: picked ? 1.5 : 1))
             .opacity(ruledOut ? 0.4 : 1)
             .contentShape(Rectangle())
+            .hoverOutline(enabled: !revealed && !ruledOut)
         }
         .buttonStyle(.plain)
+        .keyboardShortcut(KeyEquivalent(Character(letter.lowercased())), modifiers: [])
         .allowsHitTesting(!revealed && !ruledOut)
         .accessibilityLabel(accessibilityText)
         .accessibilityAddTraits(picked ? .isSelected : [])
@@ -278,24 +322,26 @@ private struct EndView: View {
 
             if acquiredNow {
                 Label("Five in a row. Acquired for your collection.", systemImage: "checkmark.seal.fill")
-                    .font(.subheadline.weight(.semibold))
+                    .font(Theme.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.truth)
             } else if alreadyAcquired {
                 Text("This painting is already in your collection.")
-                    .font(.subheadline)
+                    .font(Theme.subheadline)
                     .foregroundStyle(Theme.muted)
             } else {
                 Text("Get all five right to acquire it for your collection.")
-                    .font(.subheadline)
+                    .font(Theme.subheadline)
                     .foregroundStyle(Theme.muted)
             }
 
             HStack(spacing: 12) {
                 Button("Next painting", action: onNext)
                     .buttonStyle(PrimaryButton())
+                    .keyboardShortcut(.defaultAction)
                 if !acquiredNow {
                     Button("Try again") { withAnimation { quiz.restart() } }
                         .buttonStyle(SecondaryButton())
+                        .keyboardShortcut("r", modifiers: [])
                 }
             }
             .padding(.top, 4)
@@ -320,7 +366,7 @@ private struct EndView: View {
                     let right = quiz.results[i]
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: right ? "checkmark" : "xmark")
-                            .font(.footnote.weight(.bold))
+                            .font(Theme.footnote.weight(.bold))
                             .foregroundStyle(right ? Theme.truth : Theme.falsehood)
                             .frame(width: 18)
                         VStack(alignment: .leading, spacing: 2) {
@@ -328,7 +374,7 @@ private struct EndView: View {
                                 .foregroundStyle(Theme.muted)
                             Text(quiz.painting.rounds[i].statements.first(where: \.isTrue)?.text ?? "")
                         }
-                        .font(.subheadline)
+                        .font(Theme.subheadline)
                         .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -376,7 +422,7 @@ private struct CountdownLabel: View {
 private struct CountdownButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
+            .font(Theme.body.weight(.semibold))
             .foregroundStyle(Theme.label)
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
@@ -385,7 +431,7 @@ private struct CountdownButton: ButtonStyle {
 struct SecondaryButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
+            .font(Theme.body.weight(.semibold))
             .foregroundStyle(Theme.ultramarine)
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
@@ -397,7 +443,7 @@ struct SecondaryButton: ButtonStyle {
 struct PrimaryButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
+            .font(Theme.body.weight(.semibold))
             .foregroundStyle(Theme.label)
             .padding(.horizontal, 20)
             .padding(.vertical, 14)

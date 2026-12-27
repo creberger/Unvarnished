@@ -29,7 +29,7 @@ Get all five right on the first try and the painting is acquired for Your Collec
 - Hokusai's Great Wave, a Tang dynasty horse, a Roman-Egyptian mummy portrait and more beyond Europe
 - Work by Artemisia Gentileschi, Judith Leyster, Clara Peeters, Rachel Ruysch, Berthe Morisot, Mary Cassatt, Rosa Bonheur and Hilma af Klint
 - A short story of each painting once you finish it
-- No accounts, no ads, no tracking. Everything stays on your phone.
+- No accounts, no ads, no tracking. Everything stays on your device.
 
 Every image is a public-domain reproduction from the Metropolitan Museum of Art, the Cleveland Museum of Art and Wikimedia Commons.
 

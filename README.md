@@ -4,6 +4,10 @@ A painting, five details, three statements each. Only one is true.
 
 The app zooms into a part of a masterpiece and asks which statement about it is true. After each pick it marks every statement True or False and says why, so a wrong guess still teaches you something. Get all five rounds of a painting right and it's acquired for your collection, where you can look back at it and the five things you learned.
 
+## iPhone and Mac
+
+One target builds both apps, with the same bundle ID. In Xcode, choose an iPhone or **My Mac** as the destination. The Mac app needs macOS 14 or later. It puts the painting beside its wall label, and adds a Go menu and keyboard play (A, B and C to pick, Return to continue). Code that differs between the two is in `Platform.swift` and behind `#if os(macOS)`. After changing the icon, run `python tools/make_mac_icon.py` to remake the Mac sizes.
+
 ## The paintings
 
 There are 100, from the 1290s to 1930: Old Masters, Impressionists, Japanese prints, a Chinese handscroll, a Roman-Egyptian mummy portrait, and modern work including Matisse, Kandinsky, Malevich, Klee and two Mondrians.

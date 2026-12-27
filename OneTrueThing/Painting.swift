@@ -1,4 +1,4 @@
-import UIKit
+import SwiftUI
 
 /// One painting and its five rounds. Paintings live in the bundle as JSON files next to their
 /// images (`<id>.jpg` and `<id>-thumb.jpg`); a file holds one painting or an array of them,
@@ -52,12 +52,12 @@ struct Painting: Codable, Identifiable, Hashable {
         }
     }
 
-    var uiImage: UIImage? { Self.bundleImage("\(id).jpg") }
-    var thumbnail: UIImage? { Self.bundleImage("\(id)-thumb.jpg") ?? uiImage }
+    var image: PlatformImage? { Self.bundleImage("\(id).jpg") }
+    var thumbnail: PlatformImage? { Self.bundleImage("\(id)-thumb.jpg") ?? image }
 
     /// Width divided by height, read from the image itself.
     var imageAspect: Double {
-        guard let size = uiImage?.size, size.height > 0 else { return 0.8 }
+        guard let size = image?.size, size.height > 0 else { return 0.8 }
         return size.width / size.height
     }
 
@@ -70,11 +70,11 @@ struct Painting: Codable, Identifiable, Hashable {
         rounds.compactMap { round in round.statements.first(where: \.isTrue).map { (round.hint, $0.text) } }
     }
 
-    private static let cache = NSCache<NSString, UIImage>()
+    private static let cache = NSCache<NSString, PlatformImage>()
 
-    private static func bundleImage(_ name: String) -> UIImage? {
+    private static func bundleImage(_ name: String) -> PlatformImage? {
         if let cached = cache.object(forKey: name as NSString) { return cached }
-        guard let image = Bundle.main.path(forResource: name, ofType: nil).flatMap(UIImage.init(contentsOfFile:))
+        guard let image = Bundle.main.path(forResource: name, ofType: nil).flatMap({ PlatformImage(contentsOfFile: $0) })
         else { return nil }
         cache.setObject(image, forKey: name as NSString)
         return image

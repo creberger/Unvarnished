@@ -12,7 +12,7 @@ struct HomeView: View {
                     Text("Unvarnished")
                         .font(Theme.display(36))
                     Text("A painting, five details, three statements each. Only one is true.")
-                        .font(.subheadline)
+                        .font(Theme.subheadline)
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -21,9 +21,7 @@ struct HomeView: View {
                     Text("CHOOSE A CATEGORY")
                         .font(Theme.mono(12, weight: .medium))
                         .foregroundStyle(Theme.muted)
-                    ForEach(library.categories) { category in
-                        categoryRow(id: category.id, name: category.name, span: category.span)
-                    }
+                    categoryRows
                     categoryRow(id: nil, name: "All paintings", span: "Any period, at random")
                 }
 
@@ -36,10 +34,23 @@ struct HomeView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
+            .readableColumn(880)
         }
         .background(Theme.wall.ignoresSafeArea())
         .foregroundStyle(Theme.ink)
-        .toolbar(.hidden, for: .navigationBar)
+        .homeChrome()
+    }
+
+    /// One column on iPhone, two in the Mac's wider window.
+    @ViewBuilder private var categoryRows: some View {
+        let rows = ForEach(library.categories) { category in
+            categoryRow(id: category.id, name: category.name, span: category.span)
+        }
+        #if os(macOS)
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) { rows }
+        #else
+        rows
+        #endif
     }
 
     /// Choosing a category plays its next painting; once all are acquired it opens the collection.
@@ -63,13 +74,13 @@ struct HomeView: View {
                         Text(name)
                             .font(Theme.display(21))
                         Text(span)
-                            .font(.subheadline)
+                            .font(Theme.subheadline)
                             .foregroundStyle(Theme.muted)
                     }
                     Spacer()
                     if complete {
                         Label("Complete", systemImage: "checkmark.seal.fill")
-                            .font(.subheadline.weight(.semibold))
+                            .font(Theme.subheadline.weight(.semibold))
                             .foregroundStyle(Theme.truth)
                     } else {
                         Image(systemName: "chevron.right")
@@ -96,6 +107,7 @@ struct HomeView: View {
             .background(Theme.label)
             .overlay(Rectangle().stroke(Theme.rule, lineWidth: 1))
             .contentShape(Rectangle())
+            .hoverOutline()
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(name), \(span). \(done) of \(total) acquired.")
@@ -110,7 +122,7 @@ struct HomeView: View {
                     .foregroundStyle(Theme.ultramarine)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Your Collection")
-                        .font(.body.weight(.semibold))
+                        .font(Theme.body.weight(.semibold))
                     Text("\(library.collection.count) of \(library.paintings.count) acquired")
                         .font(Theme.mono(12))
                         .foregroundStyle(Theme.muted)
@@ -123,6 +135,7 @@ struct HomeView: View {
             .background(Theme.label)
             .overlay(Rectangle().stroke(Theme.rule, lineWidth: 1))
             .contentShape(Rectangle())
+            .hoverOutline()
         }
         .buttonStyle(.plain)
     }
@@ -135,7 +148,7 @@ struct FramedThumbnail: View {
     var body: some View {
         Group {
             if let image = painting.thumbnail {
-                Image(uiImage: image).resizable().aspectRatio(contentMode: .fit)
+                Image(platformImage: image).resizable().aspectRatio(contentMode: .fit)
             } else {
                 Theme.rule
             }

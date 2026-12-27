@@ -27,3 +27,13 @@
 - **Apple can reject trivia apps as too simple.** Apple's guideline 4.2 covers minimum functionality. Unvarnished has 100 hand-written paintings, a collection and categories, so it should pass. If it's rejected, the reply should stress the original content.
 - **Image rights.** Every painting is a public-domain work, and the reproductions are CC0 (the Met, Cleveland) or marked public domain on Wikimedia Commons. Photos of two-dimensional public-domain art are not copyrightable in the US. The credit line in the app names the source of each image.
 - **Saved progress.** Progress is stored on the device under the key `retired` (an older name). Don't rename it, or players lose their collections when they update.
+
+## Mac version
+
+1. **Run it.** Choose My Mac in Xcode and press Run. Play a painting with the mouse and one with the keyboard, in light and dark mode, and at the smallest and largest window sizes.
+2. **Run the iPhone version again** to confirm nothing changed there.
+3. **Archive.** With My Mac as the destination, Product → Archive, then Distribute App → App Store Connect.
+4. **Add the platform.** In App Store Connect, open Unvarnished → Add Platform → macOS. Using the same app record and bundle ID makes it one purchase across both.
+5. **Add Mac screenshots**, at one of the sizes App Store Connect lists for Mac, and the listing text.
+
+Progress is saved on each device, so an iPhone collection doesn't appear on the Mac.

@@ -11,6 +11,7 @@ struct PaintingView: View {
             let size = geo.size
             image
                 .resizable()
+                .interpolation(.high)
                 .frame(width: size.width, height: size.height)
                 .scaleEffect(focus.zoom, anchor: .topLeading)
                 .offset(x: offset(focus.x) * size.width, y: offset(focus.y) * size.height)
@@ -41,7 +42,7 @@ struct PaintingView: View {
     }
 
     private var image: Image {
-        painting.uiImage.map(Image.init(uiImage:)) ?? Image(systemName: "photo")
+        painting.image.map(Image.init(platformImage:)) ?? Image(systemName: "photo")
     }
 
     /// How far to shift the scaled image so `centre` lands mid-frame, without showing an empty edge.

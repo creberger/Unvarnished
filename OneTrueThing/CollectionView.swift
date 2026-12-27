@@ -4,8 +4,12 @@ import SwiftUI
 struct CollectionView: View {
     let library: Library
 
+    #if os(macOS)
+    private let columns = [GridItem(.adaptive(minimum: 190), spacing: 24, alignment: .top)]
+    #else
     private let columns = [GridItem(.flexible(), spacing: 16, alignment: .top),
                            GridItem(.flexible(), spacing: 16, alignment: .top)]
+    #endif
 
     var body: some View {
         ScrollView {
@@ -43,11 +47,11 @@ struct CollectionView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
+            .readableColumn(1080)
         }
         .background(Theme.wall.ignoresSafeArea())
         .foregroundStyle(Theme.ink)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Theme.wall, for: .navigationBar)
+        .screenChrome(title: "Your Collection")
     }
 
     private struct Section {
@@ -77,7 +81,7 @@ struct CollectionView: View {
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                         Text(item.painting.artist)
-                            .font(.caption)
+                            .font(Theme.caption)
                             .foregroundStyle(Theme.muted)
                             .lineLimit(1)
                     }
@@ -93,11 +97,17 @@ struct CollectionDetailView: View {
     let painting: Painting
     let library: Library
 
+    #if os(macOS)
+    private static let paintingHeight: CGFloat = 560
+    #else
+    private static let paintingHeight: CGFloat = 420
+    #endif
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 PaintingView(painting: painting, focus: .whole, label: "In your collection")
-                    .frame(maxHeight: 420)
+                    .frame(maxHeight: Self.paintingHeight)
                     .frame(maxWidth: .infinity)
 
                 VStack(alignment: .leading, spacing: 4) {
@@ -112,7 +122,7 @@ struct CollectionDetailView: View {
                         .foregroundStyle(Theme.muted)
                     if let date = library.acquired[painting.id] {
                         Label("Acquired \(date.formatted(date: .abbreviated, time: .omitted))", systemImage: "checkmark.seal.fill")
-                            .font(.subheadline.weight(.semibold))
+                            .font(Theme.subheadline.weight(.semibold))
                             .foregroundStyle(Theme.truth)
                             .padding(.top, 6)
                     }
@@ -134,12 +144,12 @@ struct CollectionDetailView: View {
                     ForEach(Array(painting.trueFacts.enumerated()), id: \.offset) { _, fact in
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: "checkmark")
-                                .font(.footnote.weight(.bold))
+                                .font(Theme.footnote.weight(.bold))
                                 .foregroundStyle(Theme.truth)
                                 .frame(width: 18)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(fact.question)
-                                    .font(.subheadline)
+                                    .font(Theme.subheadline)
                                     .foregroundStyle(Theme.muted)
                                 Text(fact.answer)
                             }
@@ -157,10 +167,10 @@ struct CollectionDetailView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
+            .readableColumn(760)
         }
         .background(Theme.wall.ignoresSafeArea())
         .foregroundStyle(Theme.ink)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Theme.wall, for: .navigationBar)
+        .screenChrome(title: painting.title)
     }
 }
