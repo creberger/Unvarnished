@@ -1,5 +1,7 @@
 # App Store listing
 
+This is the iPhone listing. The Mac one is in `mac-listing.md`.
+
 Copy these into App Store Connect. Character limits are Apple's.
 
 ## Name (30)
@@ -22,7 +24,7 @@ Unvarnished is an art quiz for curious people. Each painting zooms into five det
 
 Pick wrong and that statement greys out, so you keep looking until you find the truth. Every answer explains why it's true or false, so even a wrong guess teaches you something. The questions get harder as you go: the first are warm-ups, the last are near misses that differ by a single name, date or number.
 
-Get all five right on the first try and the painting is acquired for Your Collection, along with what you learned about it.
+Find the true statement on your first pick for all five details and the painting is acquired for Your Collection, along with what you learned about it. Missed one? Play it again as often as you like.
 
 - 100 paintings, from Duccio and Van Eyck to Monet, Van Gogh, Klimt, Kandinsky and Mondrian
 - Eight categories: Renaissance, Golden Age & Baroque, Rococo & Revolution, Romantics & Realists, Impressionism, After Impressionism, Modern, and Asia & Antiquity
